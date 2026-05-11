@@ -61,6 +61,7 @@ RSpec.describe Lrama::OptionParser do
               -o, --output=FILE                leave output to FILE
                   --trace=TRACES               also output trace logs at runtime
                   --diagram=[FILE]             generate a diagram of the rules
+                  --graph=[FILE]               output the parser automaton as a Graphviz DOT graph
                   --profile=PROFILES           profiles parser generation parts
               -v, --verbose                    same as '--report=state'
 

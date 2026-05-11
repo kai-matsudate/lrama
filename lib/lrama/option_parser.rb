@@ -119,6 +119,10 @@ module Lrama
           @options.diagram = true
           @options.diagram_file = v if v
         end
+        o.on('--graph=[FILE]', 'output the parser automaton as a Graphviz DOT graph') do |v|
+          @options.graph = true
+          @options.graph_file = v if v
+        end
         o.on('--profile=PROFILES', Array, 'profiles parser generation parts') {|v| @profile = v }
         o.on_tail ''
         o.on_tail 'PROFILES is a list of comma-separated words that can include:'

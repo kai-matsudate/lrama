@@ -20,6 +20,8 @@ module Lrama
     attr_accessor :define #: Hash[String, String]
     attr_accessor :diagram #: bool
     attr_accessor :diagram_file #: String
+    attr_accessor :graph #: bool
+    attr_accessor :graph_file #: String
     attr_accessor :profile_opts #: Hash[Symbol, bool]?
 
     # @rbs () -> void
@@ -40,6 +42,8 @@ module Lrama
       @debug = false
       @diagram = false
       @diagram_file = "diagram.html"
+      @graph = false
+      @graph_file = "graph.gv"
       @profile_opts = nil
     end
   end

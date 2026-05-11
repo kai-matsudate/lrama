@@ -33,6 +33,7 @@ module Lrama
       render_reports(states) if @options.report_file
       @tracer.trace(grammar)
       render_diagram(grammar)
+      render_graph(states)
       render_output(context, grammar)
       states.validate!(@logger)
       @warnings.warn(grammar, states)
@@ -99,6 +100,14 @@ module Lrama
 
       File.open(@options.diagram_file, "w+") do |f|
         Lrama::Diagram.render(out: f, grammar: grammar)
+      end
+    end
+
+    def render_graph(states)
+      return unless @options.graph
+
+      File.open(@options.graph_file, "w+") do |f|
+        Lrama::Reporter::Graph.new.report(f, states)
       end
     end
 
