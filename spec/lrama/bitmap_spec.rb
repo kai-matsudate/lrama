@@ -24,12 +24,45 @@ RSpec.describe Lrama::Bitmap do
   end
 
   describe ".to_array" do
-    it "converts bitmap integer into array of integer" do
+    it "converts non-negative bitmap integer into array of integer" do
       expect(Lrama::Bitmap.to_array(0b0)).to eq([])
       expect(Lrama::Bitmap.to_array(0b1)).to eq([0])
       expect(Lrama::Bitmap.to_array(0b10)).to eq([1])
       expect(Lrama::Bitmap.to_array(0b1100)).to eq([2, 3])
       expect(Lrama::Bitmap.to_array(0b1010000)).to eq([4, 6])
+    end
+
+    it "converts bitmaps around word boundaries" do
+      expect(Lrama::Bitmap.to_array(1 << 61)).to eq([61])
+      expect(Lrama::Bitmap.to_array(1 << 62)).to eq([62])
+      expect(Lrama::Bitmap.to_array(1 << 63)).to eq([63])
+      expect(Lrama::Bitmap.to_array(1 << 124)).to eq([124])
+      expect(Lrama::Bitmap.to_array(1 << 125)).to eq([125])
+    end
+
+    it "converts dense and sparse bitmaps spanning multiple words" do
+      expect(Lrama::Bitmap.to_array((1 << 130) - 1)).to eq((0...130).to_a)
+      expect(Lrama::Bitmap.to_array((1 << 61) | (1 << 62) | (1 << 125))).to eq([61, 62, 125])
+    end
+
+    it "matches a simple reference implementation for random non-negative integers" do
+      reference_to_array = lambda do |int|
+        ary = []
+
+        (0...int.bit_length).each do |i|
+          ary << i if int[i] == 1
+        end
+
+        ary
+      end
+
+      rng = Random.new(42)
+
+      500.times do
+        int = rng.rand(1 << rng.rand(0..256))
+
+        expect(Lrama::Bitmap.to_array(int)).to eq(reference_to_array.call(int))
+      end
     end
   end
 

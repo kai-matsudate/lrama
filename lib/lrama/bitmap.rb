@@ -6,6 +6,11 @@ module Lrama
     # @rbs!
     #   type bitmap = Integer
 
+    # Scan in Fixnum-sized chunks so the inner loop never allocates a Bignum.
+    # A Fixnum is the machine word minus the sign bit and one tag bit.
+    FIXNUM_BITS = 0.size * 8 - 2 #: Integer
+    WORD_MASK = (1 << FIXNUM_BITS) - 1 #: Integer
+
     # @rbs (Array[Integer] ary) -> bitmap
     def self.from_array(ary)
       bit = 0
@@ -25,15 +30,17 @@ module Lrama
     # @rbs (bitmap int) -> Array[Integer]
     def self.to_array(int)
       a = [] #: Array[Integer]
-      i = 0
+      base = 0
 
-      len = int.bit_length
-      while i < len do
-        if int[i] == 1
-          a << i
+      while int > 0 do
+        word = int & WORD_MASK
+        while word > 0
+          lsb = word & -word
+          a << (base + lsb.bit_length - 1)
+          word ^= lsb
         end
-
-        i += 1
+        int >>= FIXNUM_BITS
+        base += FIXNUM_BITS
       end
 
       a
